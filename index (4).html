@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7e9ef">
+  <title>A Little World for You</title>
+  <style>
+    :root { --rose:#b65d7c; --ink:#493642; --cream:#fffaf8; --lilac:#e9e0f2; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0; color:var(--ink); font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at 10% 5%, #fff 0, transparent 28%),
+                  linear-gradient(145deg,#f8e8ee,#f2eafa 55%,#fff8f2);
+      min-height:100vh;
+    }
+    .wrap { width:min(940px,92%); margin:auto; }
+    header { min-height:92vh; display:grid; place-items:center; text-align:center; padding:64px 16px; position:relative; overflow:hidden; }
+    .sparkle { position:absolute; color:#c27b99; opacity:.55; font-size:24px; animation:float 5s ease-in-out infinite; }
+    .s1{top:15%;left:12%}.s2{top:25%;right:14%;animation-delay:1s}.s3{bottom:17%;left:20%;animation-delay:2s}.s4{bottom:24%;right:18%;animation-delay:1.5s}
+    .hero { max-width:700px; position:relative; }
+    .eyebrow { letter-spacing:.22em; text-transform:uppercase; font:12px Arial,sans-serif; color:var(--rose); }
+    h1 { font-size:clamp(42px,8vw,78px); line-height:1.02; font-weight:normal; margin:18px 0; }
+    .hero p { font-size:clamp(17px,2.5vw,21px); line-height:1.7; max-width:570px; margin:0 auto 28px; }
+    .button { border:0; border-radius:30px; background:var(--rose); color:white; padding:13px 22px; font:14px Arial,sans-serif; cursor:pointer; box-shadow:0 8px 24px #b65d7c33; }
+    .button:hover { transform:translateY(-2px); }
+    section { padding:62px 0; }
+    .section-title { text-align:center; font-size:clamp(30px,5vw,43px); font-weight:normal; margin:0 0 12px; }
+    .sub { text-align:center; font:14px Arial,sans-serif; color:#876c7b; margin:0 0 32px; }
+    .gallery { display:grid; grid-template-columns:repeat(6,1fr); gap:16px; }
+    .photo { grid-column:span 2; background:#fff; padding:9px 9px 22px; border-radius:5px; box-shadow:0 12px 32px #68465b1a; transform:rotate(var(--tilt)); transition:transform .25s ease; }
+    .photo:nth-child(1),.photo:nth-child(4){grid-column:span 3}
+    .photo:hover { transform:rotate(0) translateY(-5px); }
+    .photo img { width:100%; aspect-ratio:4/5; object-fit:cover; display:block; border-radius:3px; }
+    .caption { text-align:center; font-size:15px; padding-top:11px; color:#79586a; }
+    .letter-card { max-width:720px; margin:auto; padding:clamp(24px,5vw,48px); background:#fffaf8dd; border:1px solid #fff; border-radius:18px; box-shadow:0 16px 50px #68465b15; }
+    .letter-card p { font-size:18px; line-height:1.9; margin:0 0 18px; }
+    .signature { text-align:right; color:var(--rose); font-style:italic; font-size:21px; margin-top:28px; }
+    .music { max-width:520px; margin:auto; text-align:center; background:#ffffffa8; padding:26px; border-radius:18px; border:1px solid #fff; }
+    .music p { font:14px Arial,sans-serif; color:#876c7b; line-height:1.6; }
+    audio { width:100%; margin-top:12px; accent-color:var(--rose); }
+    footer { text-align:center; padding:30px 16px 45px; color:#987c8a; font:13px Arial,sans-serif; }
+    @keyframes float { 50% { transform:translateY(-12px) rotate(10deg); } }
+    @media(max-width:600px) {
+      header{min-height:82vh}
+      .gallery{grid-template-columns:repeat(2,1fr);gap:12px}
+      .photo,.photo:nth-child(1),.photo:nth-child(4){grid-column:span 1}
+      .photo:nth-child(5){grid-column:1/-1;max-width:70%;justify-self:center}
+      .photo img{aspect-ratio:3/4}
+      section{padding:46px 0}
+    }
+
+    .surprise-overlay {
+      position:fixed; inset:0; z-index:20; display:none; place-items:center;
+      padding:22px; background:rgba(45,27,42,.58); backdrop-filter:blur(7px);
+    }
+    .surprise-overlay.show { display:grid; }
+    .surprise-note {
+      width:min(470px,100%); position:relative; padding:38px 28px 32px;
+      text-align:center; border-radius:20px; background:linear-gradient(145deg,#fffaf8,#f8e8ef);
+      border:1px solid #fff; box-shadow:0 24px 80px #1d102044;
+      opacity:0; transform:translateY(28px) scale(.88) rotate(-2deg);
+    }
+    .surprise-overlay.show .surprise-note { animation:noteReveal .72s cubic-bezier(.2,.85,.25,1.2) forwards; }
+    .surprise-note .seal { font-size:35px; color:var(--rose); margin-bottom:8px; }
+    .surprise-note h2 { font-size:34px; font-weight:normal; margin:8px 0 16px; }
+    .surprise-note p { font-size:18px; line-height:1.8; margin:0; }
+    .surprise-note .signoff { color:var(--rose); font-style:italic; font-size:21px; margin-top:22px; }
+    .surprise-close {
+      position:absolute; top:12px; right:14px; border:0; background:transparent;
+      color:#79586a; font-size:25px; cursor:pointer; padding:5px 9px;
+    }
+    @keyframes noteReveal {
+      0% { opacity:0; transform:translateY(28px) scale(.88) rotate(-2deg); }
+      65% { opacity:1; transform:translateY(-5px) scale(1.025) rotate(1deg); }
+      100% { opacity:1; transform:translateY(0) scale(1) rotate(0); }
+    }
+
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header>
+    <span class="sparkle s1">✧</span><span class="sparkle s2">♡</span>
+    <span class="sparkle s3">✦</span><span class="sparkle s4">♡</span>
+    <div class="hero">
+      <div class="eyebrow">A little something, just for you</div>
+      <h1>For the girl<br>who makes days softer</h1>
+      <p>Five little glimpses of you, one song, and a whole lot of words I hope make you smile.</p>
+      <button class="button" onclick="document.querySelector('#gallery').scrollIntoView({behavior:'smooth'})">Open your little world ♡</button>
+      <div style="margin-top:14px"><button class="button surprise-trigger" type="button" onclick="openSurprise()">A tiny surprise for you ✨</button></div>
+    </div>
+  </header>
+
+
+  <div class="surprise-overlay" id="surpriseOverlay" role="dialog" aria-modal="true" aria-labelledby="surpriseTitle" onclick="if(event.target===this) closeSurprise()">
+    <div class="surprise-note">
+      <button class="surprise-close" type="button" aria-label="Close surprise" onclick="closeSurprise()">×</button>
+      <div class="seal">♡</div>
+      <div class="eyebrow">A little secret note</div>
+      <h2 id="surpriseTitle">One more thing...</h2>
+      <p>If I could wrap up one feeling and give it to you, it would be this: I hope you always feel appreciated, cared for, and loved. You make my ordinary days brighter just by being part of them. No grand reason needed — I'm simply happy that you're you.</p>
+      <div class="signoff">Always cheering for you ♡</div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="gallery">
+      <h2 class="section-title">A gallery of you</h2>
+      <p class="sub">Because even ordinary moments feel special when they're yours.</p>
+      <div class="gallery">
+        <div class="photo" style="--tilt:-2deg"><img src="media/photo1.jpg" alt="Photo 1"><div class="caption">A favourite little moment</div></div>
+        <div class="photo" style="--tilt:1.5deg"><img src="media/photo2.jpg" alt="Photo 2"><div class="caption">That lovely face</div></div>
+        <div class="photo" style="--tilt:-1deg"><img src="media/photo3.jpg" alt="Photo 3"><div class="caption">One to keep close</div></div>
+        <div class="photo" style="--tilt:1.8deg"><img src="media/photo4.jpg" alt="Photo 4"><div class="caption">A little piece of sunshine</div></div>
+        <div class="photo" style="--tilt:-1.5deg"><img src="media/photo5.jpg" alt="Photo 5"><div class="caption">And one more, just because</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">A note for you</h2>
+      <p class="sub">A few words from my heart.</p>
+      <div class="letter-card">
+        <p>Hey you,</p>
+        <p>I wanted to make you a tiny corner of the internet that belongs to you. Not because a website could ever hold everything I want to say, but because I wanted you to have something you can open whenever you need a reminder that you matter.</p>
+        <p>I hope you never forget how much warmth you bring into my days. I love the little things that make you you, and I hope life gives you countless reasons to smile. Keep being your wonderful self. You deserve kindness, peace, and all the lovely things life has to offer.</p>
+        <p>Whenever you visit this page, imagine it saying this again: I'm really glad you're in my life.</p>
+        <div class="signature">With all my heart ♡</div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">A song for this moment</h2>
+      <p class="sub">Press play whenever you're ready.</p>
+      <div class="music">
+        <div style="font-size:30px;color:#b65d7c">♫</div>
+        <p>Our song<br>Made to be played while you explore this little page.</p>
+        <audio controls preload="metadata">
+          <source src="media/our-song.mp3" type="audio/mpeg">
+          Your browser does not support audio playback.
+        </audio>
+      </div>
+    </section>
+  </main>
+  <footer>Made with care, just for you ♡</footer>
+
+  <script>
+    function openSurprise() {
+      const overlay = document.getElementById('surpriseOverlay');
+      overlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+      overlay.querySelector('.surprise-close').focus();
+    }
+    function closeSurprise() {
+      document.getElementById('surpriseOverlay').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') closeSurprise();
+    });
+  </script>
+
+</body>
+</html>
